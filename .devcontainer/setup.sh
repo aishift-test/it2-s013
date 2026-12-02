@@ -133,7 +133,10 @@ fi
 # Friendly first message in the terminal (replaces the default Codespaces welcome text). Best effort: never fails setup.
 LIVE_LINE=""
 _remote="$(git -C "$WORKSPACE" remote get-url origin 2>/dev/null | grep 'github\.com' | sed -E 's#(\.git)?$##; s#^.*github.com[:/]##')"
-if [ -n "$_remote" ]; then LIVE_LINE="Your page will be at: https://${_remote%%/*}.github.io/${_remote#*/}/"; fi
+# Same rule as CLAUDE.md: the current folder is my-project/ once it exists, else
+# landing-page/ - the bare repo root never has a page, so never link to it.
+_folder="landing-page"; [ -d "$WORKSPACE/my-project" ] && _folder="my-project"
+if [ -n "$_remote" ]; then LIVE_LINE="Your page will be at: https://${_remote%%/*}.github.io/${_remote#*/}/${_folder}/"; fi
 NOTICE_DIR="/usr/local/etc/vscode-dev-containers"
 if [ -d "$NOTICE_DIR" ]; then
   printf '%s\n' "Welcome! This is your own computer in the browser." "" "Claude starts by itself. Wait for the box with the arrow >." "Then paste your prompt and press Enter." "" "Your work is saved online every 5 minutes." "${LIVE_LINE}" "Stuck? Open START-HERE.md on the left." | sudo -n tee "$NOTICE_DIR/first-run-notice.txt" >/dev/null 2>&1 || true
