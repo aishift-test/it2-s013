@@ -34,7 +34,12 @@
         "terminal.integrated.defaultProfile.linux": "bash",
         "chat.disableAIFeatures": true,
         "claudeCode.disableLoginPrompt": true,
-        "workbench.secondarySideBar.defaultVisibility": "hidden"
+        "workbench.secondarySideBar.defaultVisibility": "hidden",
+        "editor.minimap.enabled": false,
+        "breadcrumbs.enabled": false,
+        "workbench.activityBar.location": "hidden",
+        "workbench.statusBar.visible": false,
+        "terminal.integrated.copyOnSelection": true
       }
     }
   }
