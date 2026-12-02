@@ -16,6 +16,15 @@ else
   MSG="Saving starts in 5 minutes"
 fi
 URL=""
-REMOTE=$(git -C "${WORKSPACE_DIR:-$PWD}" remote get-url origin 2>/dev/null | grep 'github\.com' | sed -E 's#(\.git)?$##; s#^.*github.com[:/]##')
-if [ -n "$REMOTE" ]; then OWNER=${REMOTE%%/*}; REPO=${REMOTE#*/}; URL=" | Your page: https://${OWNER}.github.io/${REPO}/"; fi
+# Resolve to the actual repo root, not wherever this happened to be started from
+# (the terminal could be inside landing-page/ or my-project/) - otherwise the
+# my-project check below could look in the wrong place and give the wrong link.
+BASE="${WORKSPACE_DIR:-$PWD}"
+ROOT="$(git -C "$BASE" rev-parse --show-toplevel 2>/dev/null)"
+[ -n "$ROOT" ] && BASE="$ROOT"
+REMOTE=$(git -C "$BASE" remote get-url origin 2>/dev/null | grep 'github\.com' | sed -E 's#(\.git)?$##; s#^.*github.com[:/]##')
+# Same rule as CLAUDE.md: the current folder is my-project/ once it exists, else
+# landing-page/ - the bare repo root never has a page, so never link to it.
+FOLDER="landing-page"; [ -d "$BASE/my-project" ] && FOLDER="my-project"
+if [ -n "$REMOTE" ]; then OWNER=${REMOTE%%/*}; REPO=${REMOTE#*/}; URL=" | Your page: https://${OWNER}.github.io/${REPO}/${FOLDER}/"; fi
 echo "${MSG}${URL}"
