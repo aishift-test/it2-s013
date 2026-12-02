@@ -26,5 +26,8 @@ REMOTE=$(git -C "$BASE" remote get-url origin 2>/dev/null | grep 'github\.com' |
 # Same rule as CLAUDE.md: the current folder is my-project/ once it exists, else
 # landing-page/ - the bare repo root never has a page, so never link to it.
 FOLDER="landing-page"; [ -d "$BASE/my-project" ] && FOLDER="my-project"
-if [ -n "$REMOTE" ]; then OWNER=${REMOTE%%/*}; REPO=${REMOTE#*/}; URL=" | Your page: https://${OWNER}.github.io/${REPO}/${FOLDER}/"; fi
+# Found 3 Dec: the Assistant asks for a "Project code" but nothing ever told the
+# student what theirs IS, once setup's one-time screen (step 4) has scrolled past -
+# shown here instead, since this line is already up every single time they look.
+if [ -n "$REMOTE" ]; then OWNER=${REMOTE%%/*}; REPO=${REMOTE#*/}; URL=" | Project code: ${REPO} | Your page: https://${OWNER}.github.io/${REPO}/${FOLDER}/"; fi
 echo "${MSG}${URL}"
