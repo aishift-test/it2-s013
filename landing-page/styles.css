@@ -130,7 +130,7 @@ h2{ font-size:26px; }
 }
 
 .video-box{
-  position:relative; width:100%; aspect-ratio:16/10;
+  position:relative; width:100%; aspect-ratio:16/10; font-family:var(--sans);
   background:#0B0B0D; border:0; border-radius:12px; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
   margin-bottom:26px;
@@ -149,7 +149,7 @@ h2{ font-size:26px; }
   display:flex; justify-content:center; gap:20px; flex-wrap:wrap;
   font-family:var(--serif); font-size:18px; color:#A9B0C6; margin-bottom:8px;
 }
-.trust-note{ margin:0; font-size:12.5px; color:var(--muted-light); }
+.trustbar .trust-note{ margin:0; font-size:12.5px; color:var(--muted-light); }
 
 /* ---------- 2. Sound Familiar? ---------- */
 
@@ -273,7 +273,7 @@ h2{ font-size:26px; }
 .bonus p{ font-size:15px; margin-bottom:8px; }
 .bonus .value{ color:var(--gold); font-weight:700; margin:0; }
 
-.total{ text-align:center; font-size:17px; margin:26px 0 0; color:#fff; }
+.section .total{ text-align:center; font-size:17px; margin:26px 0 0; color:#fff; }
 
 /* ---------- 8. Price ---------- */
 
@@ -326,8 +326,8 @@ h2{ font-size:26px; }
 /* ---------- 11. Closing ---------- */
 
 .closing{ padding-bottom:60px; }
-.closing-big{ font-family:var(--serif); font-size:26px; color:#fff; margin-bottom:10px; }
-.closing-mid{ font-family:var(--serif); font-size:22px; color:var(--gold); margin-bottom:22px; }
+.closing .closing-big{ font-family:var(--serif); font-size:26px; color:#fff; margin-bottom:10px; }
+.closing .closing-mid{ font-family:var(--serif); font-size:22px; color:var(--gold); margin-bottom:22px; }
 .closing .strong{ color:#fff; }
 .signoff{ margin-top:22px; font-size:15px; color:var(--body-light); }
 .signoff strong{ color:#fff; }
