@@ -85,10 +85,10 @@ h2{ font-size:26px; }
 .logo em{ color:var(--gold); font-style:italic; }
 
 .menu-btn{
-  width:34px; height:34px; border:0; background:transparent; cursor:pointer;
-  display:flex; flex-direction:column; justify-content:center; gap:5px; padding:0 4px;
+  width:40px; height:36px; border:0; background:transparent; cursor:pointer;
+  display:flex; flex-direction:column; justify-content:center; gap:6px; padding:0 7px;
 }
-.menu-btn span{ display:block; height:2px; background:#fff; border-radius:2px; }
+.menu-btn span{ display:block; height:3px; background:#fff; border-radius:2px; }
 
 .site-nav{ display:none; }
 .site-nav:not([hidden]){ display:flex; flex-direction:column; padding:6px 22px 14px; gap:2px; }
@@ -359,9 +359,7 @@ h2{ font-size:26px; }
   .hero h1{ font-size:40px; }
   h2{ font-size:32px; }
 
-  .menu-btn{ display:none; }
-  .site-nav{ display:flex !important; flex-direction:row; justify-content:center; gap:26px; padding:0 0 12px; }
-  .site-nav a{ border:0; padding:0; }
+  /* The header stays logo + hamburger at every width, like the sample. */
   .header-inner{ height:60px; }
 
   .case-grid{ grid-template-columns:repeat(3,1fr); }
