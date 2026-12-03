@@ -4,22 +4,22 @@
    ========================================================================== */
 
 :root{
-  --navy:        #1E2540;   /* main dark background            */
-  --navy-panel:  #252C4A;   /* boxes inside dark sections      */
-  --navy-line:   #333B5C;   /* thin divider lines              */
-  --gold:        #C8A94E;   /* buttons and accents             */
-  --gold-soft:   #D8C179;
-  --cream:       #F4F3EF;   /* light background                */
+  --navy:        #1b2a4a;   /* main dark background            */
+  --navy-panel:  #25355b;   /* boxes inside dark sections      */
+  --navy-line:   #33436b;   /* thin divider lines              */
+  --gold:        #c9a24d;   /* buttons and accents             */
+  --gold-soft:   #d4b85a;
+  --cream:       #faf7f2;   /* light background                */
   --card:        #FFFFFF;
-  --ink:         #1E2540;   /* dark text on light background   */
-  --body-light:  #C3C8DA;   /* body text on dark background    */
-  --muted-light: #8A90A6;   /* small text on dark background   */
-  --body-dark:   #5B6172;   /* body text on light background   */
-  --muted-dark:  #8A8F9E;
-  --red:         #B04A4A;
+  --ink:         #1b2a4a;   /* dark text on light background   */
+  --body-light:  #cbd5e0;   /* body text on dark background    */
+  --muted-light: #8a93a8;   /* small text on dark background   */
+  --body-dark:   #4b5563;   /* body text on light background   */
+  --muted-dark:  #7b8494;
+  --red:         #f87171;
 
   --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --sans:  'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --sans:  'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   --wrap: 720px;
 }
@@ -264,7 +264,7 @@ h2{ font-size:26px; }
 .fail-block{ display:flex; gap:16px; margin-bottom:28px; }
 .fail-icon{
   flex:0 0 26px; width:26px; height:26px; border-radius:50%;
-  background:rgba(176,74,74,.18);
+  background:rgba(248,113,113,.16);
   display:flex; align-items:center; justify-content:center; margin-top:4px;
 }
 .fail-block h3{ font-size:20px; margin-bottom:8px; }
@@ -320,6 +320,18 @@ h2{ font-size:26px; }
   padding:18px 20px; font-size:15.5px; color:var(--ink); text-align:left;
 }
 .guarantee strong{ color:var(--navy); }
+.guarantee-title{ font-size:22px; margin:30px 0 12px; }
+
+/* ---------- 9. Reviews ---------- */
+
+.reviews .stars{ font-size:26px; letter-spacing:5px; color:#00B67A; margin:0 0 12px; }
+.reviews .star-dim{ color:#D5D9DD; }
+.trustpilot{
+  display:inline-flex; align-items:center; gap:8px;
+  background:#00B67A; color:#fff; font-weight:700; font-size:15px;
+  padding:9px 18px; border-radius:4px; margin-top:10px;
+}
+.tp-mark{ font-size:15px; }
 
 /* ---------- 9. For / not for ---------- */
 
