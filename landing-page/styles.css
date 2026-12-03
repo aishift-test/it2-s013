@@ -76,27 +76,58 @@ h2{ font-size:26px; }
   background:var(--navy);
   border-bottom:1px solid rgba(255,255,255,.06);
 }
-.header-inner{ display:flex; align-items:center; justify-content:space-between; height:56px; }
+/* The bar is wider than the text column, so all the links fit on one line. */
+.nav-inner{
+  max-width:1100px; margin:0 auto; padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between; height:56px;
+}
 
 .logo{
-  font-family:var(--serif); font-weight:700; font-size:19px;
+  font-family:var(--serif); font-weight:700; font-size:17px;
   color:#fff; text-decoration:none; letter-spacing:.01em;
 }
-.logo em{ color:var(--gold); font-style:italic; }
+.logo em{ color:var(--gold); font-style:italic; font-weight:400; margin-left:5px; }
 
-.menu-btn{
-  width:40px; height:36px; border:0; background:transparent; cursor:pointer;
-  display:flex; flex-direction:column; justify-content:center; gap:6px; padding:0 7px;
+/* Links across the top, on wide screens */
+.nav-list{
+  display:flex; align-items:center; gap:30px;
+  list-style:none; margin:0; padding:0;
 }
-.menu-btn span{ display:block; height:3px; background:#fff; border-radius:2px; }
+.nav-list a{
+  color:#CBD5E0; text-decoration:none; font-weight:500; font-size:15px;
+  transition:color .3s;
+}
+.nav-list a:hover{ color:#fff; }
 
-.site-nav{ display:none; }
-.site-nav:not([hidden]){ display:flex; flex-direction:column; padding:6px 22px 14px; gap:2px; }
-.site-nav a{
-  color:var(--body-light); text-decoration:none; font-size:15px;
-  padding:10px 2px; border-top:1px solid rgba(255,255,255,.07);
+/* Gold button in the navigation bar */
+.nav-cta{
+  background:#C9A24D; color:#1A233E;
+  padding:10px 24px; border:0; border-radius:4px; cursor:pointer;
+  font-family:var(--sans); font-size:14px; font-weight:700;
+  text-transform:uppercase; letter-spacing:1px;
+  transition:background .25s, transform .25s;
 }
-.site-nav a:hover{ color:var(--gold); }
+.nav-cta:hover{ background:#D4B85A; transform:translateY(-1px); }
+
+/* Hamburger button — phones only */
+.menu-btn{ display:none; border:0; background:none; color:#fff; cursor:pointer; padding:0; }
+.menu-icon{ width:32px; height:32px; display:block; }
+.menu-btn .icon-close{ display:none; }
+.menu-btn.is-open .icon-open{ display:none; }
+.menu-btn.is-open .icon-close{ display:block; }
+
+/* The menu that opens on phones */
+.mobile-box{
+  display:none; flex-direction:column; gap:20px; text-align:center;
+  background:var(--navy); padding:20px; border-top:1px solid #2D3748;
+}
+.mobile-box.is-open{ display:flex; }
+.mobile-box a{ color:#CBD5E0; font-size:18px; text-decoration:none; }
+.mobile-box a:hover{ color:#fff; }
+.mobile-box .nav-cta{ align-self:center; }
+
+/* Keep anchored sections clear of the sticky header */
+[id]{ scroll-margin-top:74px; }
 
 /* ---------- Buttons ---------- */
 
@@ -354,13 +385,12 @@ h2{ font-size:26px; }
    Wider screens: two and three column layouts
    ========================================================================== */
 
-@media (min-width:760px){
+@media (min-width:768px){
   .section{ padding:68px 0; }
   .hero h1{ font-size:40px; }
   h2{ font-size:32px; }
 
-  /* The header stays logo + hamburger at every width, like the sample. */
-  .header-inner{ height:60px; }
+  .nav-inner{ height:60px; }
 
   .case-grid{ grid-template-columns:repeat(3,1fr); }
   .week{ display:grid; grid-template-columns:1fr 1.15fr; align-items:stretch; }
@@ -369,4 +399,10 @@ h2{ font-size:26px; }
 
   .stats{ gap:16px; }
   .pain-list{ gap:14px; }
+}
+
+/* On phones and tablets the links hide and the hamburger appears */
+@media (max-width:899px){
+  .nav-list{ display:none; }
+  .menu-btn{ display:block; }
 }

@@ -6,30 +6,24 @@
 
 /* ---------- 1. Mobile menu ---------- */
 
-const menuBtn = document.querySelector('.menu-btn');
-const siteNav = document.getElementById('site-nav');
+const menuBtn = document.getElementById('menu-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
 
-if (menuBtn && siteNav) {
+if (menuBtn && mobileMenu) {
+  const setMenu = (open) => {
+    mobileMenu.classList.toggle('is-open', open);
+    menuBtn.classList.toggle('is-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+
   menuBtn.addEventListener('click', () => {
-    const isOpen = siteNav.hasAttribute('hidden');
-
-    if (isOpen) {
-      siteNav.removeAttribute('hidden');
-    } else {
-      siteNav.setAttribute('hidden', '');
-    }
-
-    menuBtn.setAttribute('aria-expanded', String(isOpen));
-    menuBtn.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+    setMenu(!mobileMenu.classList.contains('is-open'));
   });
 
-  // Close the menu after tapping a link.
-  siteNav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      siteNav.setAttribute('hidden', '');
-      menuBtn.setAttribute('aria-expanded', 'false');
-      menuBtn.setAttribute('aria-label', 'Open menu');
-    });
+  // Close the menu after tapping one of its links or its button.
+  mobileMenu.querySelectorAll('a, button').forEach((item) => {
+    item.addEventListener('click', () => setMenu(false));
   });
 }
 

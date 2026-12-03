@@ -15,18 +15,38 @@
 
 <!-- ===== Header ===== -->
 <header class="site-header">
-  <div class="wrap header-inner">
+  <div class="nav-inner">
     <a class="logo" href="#top">Breakthrough Author <em>Live</em></a>
-    <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-      <span></span><span></span><span></span>
+
+    <!-- Links for wide screens -->
+    <ul class="nav-list">
+      <li><a href="#results">Results</a></li>
+      <li><a href="#challenge">The Challenge</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><button class="nav-cta cta" type="button">Join the Challenge</button></li>
+    </ul>
+
+    <!-- Hamburger button, shown on phones -->
+    <button class="menu-btn" id="menu-toggle" type="button"
+            aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+      <svg class="menu-icon icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M8 12h12M4 16h16"/>
+      </svg>
+      <svg class="menu-icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
     </button>
   </div>
-  <nav class="site-nav" id="site-nav" hidden>
-    <a href="#about">About</a>
+
+  <!-- Menu that opens on phones -->
+  <div class="mobile-box" id="mobile-menu">
     <a href="#results">Results</a>
-    <a href="#bonuses">Bonuses</a>
+    <a href="#challenge">The Challenge</a>
+    <a href="#pricing">Pricing</a>
     <a href="#faq">FAQ</a>
-  </nav>
+    <button class="nav-cta cta" type="button">Join the Challenge</button>
+  </div>
 </header>
 
 <main id="top">
@@ -191,7 +211,7 @@
   </section>
 
   <!-- ===== 6. Week by week ===== -->
-  <section class="section section--cream">
+  <section class="section section--cream" id="challenge">
     <div class="wrap">
       <h2 class="center">Here's Exactly What Happens Inside the 4-Week Challenge</h2>
 
@@ -343,7 +363,7 @@
   </section>
 
   <!-- ===== 8. The price ===== -->
-  <section class="section section--cream">
+  <section class="section section--cream" id="pricing">
     <div class="wrap center">
       <h2>Here's Why It's $47</h2>
       <p>The regular price for Breakthrough Author Live is <strong>$950</strong>.</p>
