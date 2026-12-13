@@ -104,13 +104,18 @@
     tx: { search: '', type: 'all', category: 'all', sort: 'date-desc' }
   };
 
+  let animateNext = false;
+
   function commit(message) {
+    const events = checkRewards();
     if (!PW.save(state)) {
       toast('Could not save — your browser storage may be full or blocked.');
     } else if (message) {
       toast(message);
     }
+    animateNext = true;
     renderAll();
+    celebrate(events);
   }
 
   /* ---------- range ---------- */
@@ -205,9 +210,21 @@
      5. Theme
      ========================================================================== */
 
+  function applyAccent() {
+    const a = PW.accent(state.prefs.accent);
+    const dark = state.prefs.theme === 'dark';
+    const root = document.documentElement.style;
+    root.setProperty('--accent', a.bright);
+    root.setProperty('--accent-btn', dark ? a.darkBtn : a.btn);
+    root.setProperty('--accent-ink', dark ? a.darkInk : a.ink);
+    root.setProperty('--accent-soft', dark ? a.darkSoft : a.soft);
+    root.setProperty('--accent-on', dark ? '#08131f' : '#ffffff');
+  }
+
   function applyTheme() {
     const theme = state.prefs.theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
+    applyAccent();
     const btn = $('#theme-btn');
     if (btn) {
       btn.innerHTML = '<svg class="ic"><use href="#i-' + (theme === 'dark' ? 'sun' : 'moon') + '"/></svg>';
@@ -238,11 +255,16 @@
     goals: ['Savings Goals', 'Track what you are saving for'],
     bills: ['Bills & Subscriptions', 'Never miss a due date'],
     insights: ['Smart Insights', 'Notes written from your own data'],
+    rewards: ['Rewards', 'Level up by using your money well'],
     settings: ['Settings', 'Profile, currency and data']
   };
 
   function setView(name) {
     ui.view = name;
+    if (name === 'rewards' && state.rewards) {
+      state.rewards.seen = rewardSignature();
+      PW.save(state);
+    }
     $$('.view').forEach((v) => v.classList.toggle('is-active', v.id === 'view-' + name));
     $$('.nav-item').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === name));
     const t = TITLES[name] || TITLES.dashboard;
@@ -365,13 +387,15 @@
     const budget = state.prefs.monthlyBudget || 0;
     const used = budget > 0 ? t.expense / budget : 0;
 
-    setText('#kpi-balance', money(balance));
+    const anim = animateNext;
+    animateNext = false;
+    kpi('#kpi-balance', balance, anim);
     setText('#kpi-balance-sub', 'Opening ' + money(state.openingBalance) + ' + net in range');
-    setText('#kpi-income', money(t.income));
+    kpi('#kpi-income', t.income, anim);
     setText('#kpi-income-sub', t.count ? 'From ' + list.filter((x) => x.type === 'income').length + ' income entries' : 'No income in this range');
-    setText('#kpi-expense', money(t.expense));
+    kpi('#kpi-expense', t.expense, anim);
     setText('#kpi-expense-sub', budget > 0 ? pct(used * 100) + ' of your ' + money(budget) + ' budget' : 'No budget set yet');
-    setText('#kpi-savings', money(t.net));
+    kpi('#kpi-savings', t.net, anim);
     setText('#kpi-savings-sub', t.income > 0 ? 'Saving rate ' + pct((t.net / t.income) * 100) : 'No income in this range');
 
     setText('#ie-pill', b.label);
@@ -619,7 +643,7 @@
       } else {
         payload.id = PW.newId('t');
         state.transactions.push(payload);
-        commit('Transaction added.');
+        commit('Transaction added.' + xpTag(addXp(XP.tx)));
       }
       return true;
     };
@@ -787,8 +811,9 @@
         markError(scope.querySelector('#f-limit'), 'Enter a limit above zero.');
         return false;
       }
+      const isNewBudget = !(cat in state.categoryBudgets);
       state.categoryBudgets[cat] = Math.round(limit);
-      commit('Budget saved for ' + cat + '.');
+      commit('Budget saved for ' + cat + '.' + xpTag(isNewBudget ? addXp(XP.budget) : 0));
       return true;
     };
   }
@@ -1028,7 +1053,11 @@
       };
 
       if (g) { Object.assign(g, payload); commit('Goal updated.'); }
-      else { payload.id = PW.newId('g'); state.goals.push(payload); commit('Goal created.'); }
+      else {
+        payload.id = PW.newId('g');
+        state.goals.push(payload);
+        commit('Goal created.' + xpTag(addXp(XP.goal)));
+      }
       return true;
     };
   }
@@ -1050,7 +1079,8 @@
         return false;
       }
       g.saved += Math.round(amount);
-      commit('Added ' + money(amount) + ' to ' + g.name + '.');
+      ensureRewards().contributions.push({ date: iso(today()), amount: Math.round(amount), goal: g.name });
+      commit('Added ' + money(amount) + ' to ' + g.name + '.' + xpTag(addXp(XP.contribute)));
       return true;
     };
   }
@@ -1335,8 +1365,9 @@
   function renderSettings() {
     setText('#side-name', state.profile.name || 'PennyWise user');
     setText('#side-email', state.profile.email || 'you@example.com');
-    setText('#side-avatar', (state.profile.name || 'P').trim().charAt(0).toUpperCase());
-    setText('#top-avatar', (state.profile.name || 'P').trim().charAt(0).toUpperCase());
+    const glyph = state.profile.avatar || (state.profile.name || 'P').trim().charAt(0).toUpperCase();
+    setText('#side-avatar', glyph);
+    setText('#top-avatar', glyph);
 
     const n = $('#set-name'); if (document.activeElement !== n) n.value = state.profile.name || '';
     const e = $('#set-email'); if (document.activeElement !== e) e.value = state.profile.email || '';
@@ -1346,6 +1377,415 @@
 
     setText('#set-meta', state.transactions.length + ' transactions · ' + state.goals.length + ' goals · ' +
       state.bills.length + ' bills · saved in this browser only.');
+
+    const accentRow = $('#accent-picker');
+    if (accentRow) accentRow.innerHTML = PW.ACCENTS.map((a) =>
+      '<button class="swatch-btn" type="button" data-accent="' + a.id + '" aria-pressed="' +
+      (state.prefs.accent === a.id) + '" aria-label="' + esc(a.name) + ' accent" title="' + esc(a.name) +
+      '" style="background:' + a.bright + '">' + a.emoji + '</button>').join('');
+
+    const avatarRow = $('#avatar-picker');
+    if (avatarRow) avatarRow.innerHTML = PW.AVATARS.map((e) =>
+      '<button class="emoji-btn" type="button" data-avatar="' + e + '" aria-pressed="' +
+      ((state.profile.avatar || '🙂') === e) + '" aria-label="Avatar ' + e + '">' + e + '</button>').join('');
+
+    const funSwitch = $('#set-fun');
+    if (funSwitch) funSwitch.setAttribute('aria-checked', state.prefs.funMode === false ? 'false' : 'true');
+  }
+
+  /* ==========================================================================
+     15b. Rewards — levels, streaks, quests, badges and the mascot
+     ========================================================================== */
+
+  const XP = { tx: 10, budget: 15, goal: 25, contribute: 15, bill: 10, export: 20, badge: 30 };
+
+  const LEVELS = [
+    { n: 1, name: 'Pocket Change', xp: 0 },
+    { n: 2, name: 'Coin Collector', xp: 150 },
+    { n: 3, name: 'Note Hoarder', xp: 400 },
+    { n: 4, name: 'Budget Rookie', xp: 750 },
+    { n: 5, name: 'Money Ninja', xp: 1200 },
+    { n: 6, name: 'Savings Star', xp: 1800 },
+    { n: 7, name: 'Cash Wizard', xp: 2600 },
+    { n: 8, name: 'Penny Tycoon', xp: 3600 },
+    { n: 9, name: 'Money Legend', xp: 5000 }
+  ];
+
+  function ensureRewards() {
+    const r = state.rewards || (state.rewards = {});
+    if (typeof r.xp !== 'number' || !isFinite(r.xp)) r.xp = 0;
+    if (!r.badges) r.badges = {};
+    if (!r.quests) r.quests = {};
+    if (!Array.isArray(r.contributions)) r.contributions = [];
+    if (!r.counts) r.counts = {};
+    if (typeof r.counts.exports !== 'number') r.counts.exports = 0;
+    if (typeof r.counts.styles !== 'number') r.counts.styles = 0;
+    return r;
+  }
+
+  function levelFor(xp) {
+    const points = Math.max(0, Math.round(xp || 0));
+    let i = 0;
+    while (i + 1 < LEVELS.length && points >= LEVELS[i + 1].xp) i++;
+    const here = LEVELS[i];
+    const next = LEVELS[i + 1] || null;
+    return {
+      level: here.n,
+      name: here.name,
+      xp: points,
+      next: next,
+      toNext: next ? Math.max(0, next.xp - points) : 0,
+      progress: next ? Math.min(1, (points - here.xp) / (next.xp - here.xp)) : 1
+    };
+  }
+
+  function addXp(n) {
+    if (!n) return 0;
+    ensureRewards().xp = Math.max(0, ensureRewards().xp + n);
+    return n;
+  }
+
+  // " +10 XP" on a toast, or nothing at all when the fun layer is switched off.
+  function xpTag(n) { return n && state.prefs.funMode !== false ? ' +' + n + ' XP' : ''; }
+
+  function addDays(date, n) {
+    const d = new Date(date.getTime());
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+
+  function streakDays() {
+    const seen = {};
+    state.transactions.forEach((x) => { seen[x.date] = true; });
+    let cursor = today();
+    if (!seen[iso(cursor)]) cursor = addDays(cursor, -1);
+    let n = 0;
+    while (seen[iso(cursor)] && n < 500) { n++; cursor = addDays(cursor, -1); }
+    return n;
+  }
+
+  function monthStats() {
+    const t = today();
+    const key = monthKey(t);
+    const rows = state.transactions.filter((x) => keyOf(x.date) === key);
+    const m = totals(rows);
+    const budget = state.prefs.monthlyBudget || 0;
+    const names = Object.keys(state.categoryBudgets || {});
+    const over = names.filter((name) => {
+      const limit = state.categoryBudgets[name];
+      if (!(limit > 0)) return false;
+      const spent = rows.filter((x) => x.type === 'expense' && x.category === name)
+        .reduce((a, x) => a + x.amount, 0);
+      return spent > limit;
+    });
+    const contributed = ensureRewards().contributions
+      .filter((c) => keyOf(c.date) === key)
+      .reduce((a, c) => a + c.amount, 0);
+    const bills = state.bills.filter((b) => keyOf(b.due) === key);
+    return {
+      t: t, key: key, rows: rows, m: m, budget: budget,
+      used: budget > 0 ? m.expense / budget : 0,
+      over: over, contributed: contributed, bills: bills,
+      budgetCount: names.length
+    };
+  }
+
+  function moneyVibe(s) {
+    if (s.budget <= 0) return { emoji: '🎈', label: 'No Budget Yet', tone: 'info' };
+    if (s.used > 1) return { emoji: '🔥', label: 'Over Budget', tone: 'bad' };
+    if (s.used >= 0.9) return { emoji: '😬', label: 'Tight Month', tone: 'warn' };
+    if (s.used >= 0.8) return { emoji: '👀', label: 'Watch It', tone: 'warn' };
+    if (s.used <= 0.5) return { emoji: '😎', label: 'Chill Saver', tone: 'ok' };
+    return { emoji: '🙂', label: 'Getting There', tone: 'ok' };
+  }
+
+  function mascotFor(s, streak) {
+    const left = Math.max(0, s.budget - s.m.expense);
+    if (s.budget <= 0) return {
+      face: '🎈', mood: 'Hey there!',
+      say: 'Set a monthly budget in Budget Planner and I can tell you how you are doing.'
+    };
+    if (s.used > 1) return {
+      face: '😰', mood: 'Over budget!',
+      say: 'You spent ' + money(s.m.expense) + ' but your budget is ' + money(s.budget) +
+        '. That is ' + money(s.m.expense - s.budget) + ' too much. Drop one small thing this week.'
+    };
+    if (s.used >= 0.9) return {
+      face: '😬', mood: 'Nearly at the limit',
+      say: 'Only ' + money(left) + ' left of your ' + money(s.budget) + ' budget. Go slow for a few days.'
+    };
+    if (s.used >= 0.8) return {
+      face: '👀', mood: 'Watch it',
+      say: money(left) + ' left this month. Still fine, but keep half an eye on it.'
+    };
+    if (streak >= 7) return {
+      face: '🤩', mood: streak + '-day streak!',
+      say: 'You logged your money ' + streak + ' days in a row. That is the hard part done. ' +
+        money(left) + ' of budget still free.'
+    };
+    if (s.m.net > 0) return {
+      face: '😎', mood: 'Money is growing',
+      say: 'You kept ' + money(s.m.net) + ' this month, and ' + money(left) + ' of budget is still free.'
+    };
+    return {
+      face: '🙂', mood: 'Hey there!',
+      say: 'Add a transaction and I will start telling you things about your money.'
+    };
+  }
+
+  function quests() {
+    const s = monthStats();
+    const paid = s.bills.filter((b) => b.status === 'paid').length;
+    const catsTotal = Math.max(1, s.budgetCount);
+    const out = [
+      { id: 'q-log', emoji: '✍️', name: 'Log 8 transactions this month',
+        value: s.rows.length, target: 8, xp: 40, key: s.key,
+        note: s.rows.length >= 8 ? 'Done and dusted' : (8 - s.rows.length) + ' to go' },
+      { id: 'q-cats', emoji: '🧊', name: 'Keep every category inside its limit',
+        value: Math.max(0, catsTotal - s.over.length), target: catsTotal, xp: 60, key: s.key,
+        note: !s.budgetCount ? 'Set some category budgets first'
+          : (s.over.length ? s.over.join(', ') + ' over the limit' : 'Every category is fine') },
+      { id: 'q-bills', emoji: '🏦', name: 'Pay every bill this month',
+        value: paid, target: Math.max(1, s.bills.length), xp: 50, key: s.key,
+        note: !s.bills.length ? 'No bills due this month'
+          : (s.bills.length - paid ? (s.bills.length - paid) + ' still pending' : 'All paid') },
+      { id: 'q-save', emoji: '💰', name: 'Add ' + money(1000) + ' to a savings goal',
+        value: Math.min(s.contributed, 1000), target: 1000, xp: 50, key: s.key,
+        note: s.contributed >= 1000 ? 'Goal topped up' : money(1000 - s.contributed) + ' to go' }
+    ];
+    return out.map((q) => Object.assign(q, {
+      done: q.value >= q.target,
+      progress: Math.min(1, q.value / q.target)
+    }));
+  }
+
+  function badgeList() {
+    const s = monthStats();
+    const streak = streakDays();
+    const counts = ensureRewards().counts;
+    const halfway = state.goals.filter((g) => g.target > 0 && g.saved >= g.target * 0.5).length;
+    const paid = s.bills.filter((b) => b.status === 'paid').length;
+    return [
+      { id: 'b-tx', emoji: '💸', name: 'Spender Tracker', desc: 'Log 50 transactions',
+        done: state.transactions.length >= 50, sub: state.transactions.length + ' / 50' },
+      { id: 'b-goals', emoji: '🎯', name: 'Goal Getter', desc: 'Have 3 savings goals',
+        done: state.goals.length >= 3, sub: state.goals.length + ' / 3' },
+      { id: 'b-streak', emoji: '🔥', name: 'Week Warrior', desc: 'Log 7 days in a row',
+        done: streak >= 7, sub: streak + ' / 7 days' },
+      { id: 'b-budget', emoji: '🧊', name: 'Cool Under Budget', desc: 'Spend less than your monthly budget',
+        done: s.budget > 0 && s.m.expense <= s.budget,
+        sub: s.budget > 0 ? pct(s.used * 100) + ' used' : 'Set a budget first' },
+      { id: 'b-bills', emoji: '🏦', name: 'Bill Boss', desc: 'Pay every bill in a month',
+        done: s.bills.length > 0 && paid === s.bills.length, sub: paid + ' / ' + s.bills.length + ' paid' },
+      { id: 'b-half', emoji: '💰', name: 'Halfway Hero', desc: 'Get a goal past 50%',
+        done: halfway > 0, sub: halfway ? halfway + ' goal' + (halfway === 1 ? '' : 's') + ' halfway' : 'Keep saving' },
+      { id: 'b-csv', emoji: '📤', name: 'Report Card', desc: 'Download a CSV report',
+        done: counts.exports > 0, sub: counts.exports > 0 ? 'Downloaded' : 'Not yet' },
+      { id: 'b-style', emoji: '🎨', name: 'Own Style', desc: 'Pick your own accent colour',
+        done: counts.styles > 0, sub: counts.styles > 0 ? 'Nice choice' : 'Try the swatches in Settings' }
+    ];
+  }
+
+  function rewardSignature() {
+    return Object.keys(ensureRewards().badges).length + ':' + quests().filter((q) => q.done).length;
+  }
+
+  // Marks whatever is already true without paying XP or firing confetti — used on
+  // the very first load and after a reset, so the app opens calm.
+  function silentSync() {
+    const r = ensureRewards();
+    badgeList().forEach((b) => { if (b.done && !r.badges[b.id]) r.badges[b.id] = iso(today()); });
+    quests().forEach((q) => { if (q.done && r.quests[q.id] !== q.key) r.quests[q.id] = q.key; });
+    r.level = levelFor(r.xp).level;
+    r.seen = rewardSignature();
+    PW.save(state);
+  }
+
+  function checkRewards() {
+    const r = ensureRewards();
+    const events = [];
+    const xpBefore = r.xp;
+
+    badgeList().forEach((b) => {
+      if (b.done && !r.badges[b.id]) {
+        r.badges[b.id] = iso(today());
+        r.xp += XP.badge;
+        events.push({ emoji: b.emoji, title: 'Badge unlocked — ' + b.name, text: b.desc });
+      }
+    });
+
+    quests().forEach((q) => {
+      if (q.done && r.quests[q.id] !== q.key) {
+        r.quests[q.id] = q.key;
+        r.xp += q.xp;
+        events.push({ emoji: q.emoji, title: 'Quest done — ' + q.name, text: '+' + q.xp + ' XP' });
+      }
+    });
+
+    const after = levelFor(r.xp);
+    if (typeof r.level !== 'number') {
+      r.level = after.level;
+    } else if (after.level > r.level) {
+      r.level = after.level;
+      events.push({
+        emoji: '🎉', title: 'Level ' + after.level + ' — ' + after.name,
+        text: 'You went up a level!', level: after.level, name: after.name
+      });
+    } else {
+      r.level = after.level;
+    }
+    return events;
+  }
+
+  function burstConfetti(count) {
+    if (window.__PW_NO_ANIM || typeof requestAnimationFrame !== 'function') return;
+    const theme = state.prefs.theme === 'dark' ? 'dark' : 'light';
+    const colors = [PW.accent(state.prefs.accent).bright].concat(PW.SLOTS[theme]);
+    const box = document.createElement('div');
+    box.className = 'confetti';
+    box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('i');
+      piece.className = 'confetti-piece';
+      piece.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDuration = (1.5 + Math.random() * 1.5).toFixed(2) + 's';
+      piece.style.animationDelay = (Math.random() * 0.45).toFixed(2) + 's';
+      box.appendChild(piece);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => { if (box.parentNode) box.parentNode.removeChild(box); }, 3600);
+  }
+
+  function showLevelUp(ev) {
+    let node = $('#levelup');
+    if (!node) {
+      node = document.createElement('div');
+      node.id = 'levelup';
+      node.className = 'levelup';
+      node.setAttribute('role', 'status');
+      document.body.appendChild(node);
+    }
+    node.innerHTML = '<svg class="ic"><use href="#i-trophy"/></svg><span>Level ' + ev.level +
+      ' — ' + esc(ev.name) + '<small>' + esc(ev.text) + '</small></span>';
+    node.classList.add('show');
+    clearTimeout(node._timer);
+    node._timer = setTimeout(() => node.classList.remove('show'), 3800);
+  }
+
+  function celebrate(events) {
+    if (!events.length) return;
+    const levelUp = events.filter((e) => e.level).pop();
+    const first = levelUp || events[0];
+    if (levelUp) showLevelUp(levelUp);
+    burstConfetti(levelUp ? 90 : 34);
+    setTimeout(() => toast(first.emoji + ' ' + first.title), 900);
+  }
+
+  function questHTML(q) {
+    return '<div class="quest' + (q.done ? ' done' : '') + '">' +
+      '<div class="quest-top">' +
+        '<span class="quest-emoji">' + q.emoji + '</span>' +
+        '<span class="quest-name">' + esc(q.name) + '</span>' +
+        '<span class="quest-reward">' + (q.done ? '✓ ' : '') + '+' + q.xp + ' XP</span>' +
+      '</div>' +
+      '<div class="progress"><span style="width:' + (q.progress * 100).toFixed(1) + '%"></span></div>' +
+      (q.note ? '<p class="quest-note">' + esc(q.note) + '</p>' : '') +
+    '</div>';
+  }
+
+  function badgeHTML(b) {
+    const got = !!ensureRewards().badges[b.id];
+    return '<div class="badge-item ' + (got ? 'unlocked' : 'locked') + '">' +
+      '<span class="badge-emoji">' + b.emoji + '</span>' +
+      '<span class="badge-text"><strong>' + esc(b.name) + '</strong>' +
+      '<small>' + esc(got ? b.desc : b.desc + ' · ' + b.sub) + '</small></span>' +
+    '</div>';
+  }
+
+  function renderRewards() {
+    const r = ensureRewards();
+    const s = monthStats();
+    const lv = levelFor(r.xp);
+    const streak = streakDays();
+    const vibe = moneyVibe(s);
+    const list = quests();
+    const badges = badgeList();
+    const gotBadges = badges.filter((b) => r.badges[b.id]).length;
+    const doneQuests = list.filter((q) => q.done).length;
+
+    document.body.classList.toggle('fun-off', state.prefs.funMode === false);
+
+    // Sidebar level chip
+    setText('#side-level', String(lv.level));
+    setText('#side-level-name', lv.name);
+    setText('#side-level-xp', lv.xp.toLocaleString('en-IN') + ' XP');
+    const sideBar = $('#side-level-bar');
+    if (sideBar) sideBar.style.width = (lv.progress * 100).toFixed(1) + '%';
+
+    // Rewards page
+    setText('#rw-level', String(lv.level));
+    setText('#rw-level-name', lv.name);
+    setText('#rw-level-next', lv.next
+      ? lv.toNext.toLocaleString('en-IN') + ' XP to ' + lv.next.name
+      : 'Top level reached. You are a legend.');
+    const lvBar = $('#rw-level-bar');
+    if (lvBar) lvBar.style.width = (lv.progress * 100).toFixed(1) + '%';
+    setText('#rw-xp', lv.xp.toLocaleString('en-IN') + ' XP earned');
+
+    setText('#rw-streak', streak + (streak === 1 ? ' day' : ' days'));
+    setText('#rw-streak-sub', streak >= 7
+      ? streak + ' days in a row — do not break it 🔥'
+      : 'Log something every day to grow it 🔥');
+
+    setText('#rw-vibe', vibe.emoji + ' ' + vibe.label);
+    setText('#rw-vibe-sub', s.budget > 0
+      ? pct(s.used * 100) + ' of your ' + money(s.budget) + ' budget used this month.'
+      : 'Set a monthly budget in Budget Planner to unlock this.');
+
+    setText('#rw-quest-count', doneQuests + ' / ' + list.length);
+    setText('#rw-badge-count', gotBadges + ' / ' + badges.length);
+    setHTML('#quest-list', list.map(questHTML).join(''));
+    setHTML('#badge-grid', badges.map(badgeHTML).join(''));
+
+    // Dashboard fun row
+    const m = mascotFor(s, streak);
+    setText('#mascot-face', m.face);
+    setText('#mascot-mood', m.mood);
+    setText('#mascot-say', m.say);
+    setText('#chip-level span', 'Level ' + lv.level + ' · ' + lv.name);
+    setText('#chip-streak span', streak + '-day streak');
+    setText('#chip-vibe', vibe.emoji + ' ' + vibe.label);
+    const streakChip = $('#chip-streak');
+    if (streakChip) streakChip.classList.toggle('is-hot', streak >= 7);
+    setHTML('#dash-quests', list.map(questHTML).join(''));
+
+    // Little dot on the Rewards tab when something new is waiting.
+    const dot = $('#nav-rewards-dot');
+    if (dot) dot.hidden = state.prefs.funMode === false || r.seen === rewardSignature();
+  }
+
+  // Count a KPI up to its new value. Only runs for changes the user just made.
+  const lastKpi = {};
+  function kpi(sel, value, animate) {
+    const node = $(sel);
+    if (!node) return;
+    const prev = lastKpi[sel];
+    lastKpi[sel] = value;
+    const show = (v) => money(Math.round(v));
+    if (node._raf) { cancelAnimationFrame(node._raf); node._raf = 0; }
+    if (!animate || prev === undefined || prev === value || window.__PW_NO_ANIM ||
+        typeof requestAnimationFrame !== 'function' || !isActive('dashboard')) {
+      node.textContent = show(value);
+      return;
+    }
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / 620);
+      node.textContent = show(prev + (value - prev) * (1 - Math.pow(1 - p, 3)));
+      node._raf = p < 1 ? requestAnimationFrame(step) : 0;
+    };
+    node._raf = requestAnimationFrame(step);
   }
 
   /* ==========================================================================
@@ -1449,7 +1889,8 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('CSV downloaded (' + list.length + ' rows).');
+    ensureRewards().counts.exports += 1;
+    commit('CSV downloaded (' + list.length + ' rows).' + xpTag(addXp(XP.export)));
   }
 
   /* ==========================================================================
@@ -1457,6 +1898,7 @@
      ========================================================================== */
 
   function renderAll() {
+    applyAccent();
     renderDashboard();
     renderTransactions();
     renderBudget();
@@ -1465,6 +1907,7 @@
     renderBills();
     renderInsights();
     renderSettings();
+    renderRewards();
     renderCharts();
   }
 
@@ -1560,8 +2003,9 @@
       if (tb) {
         const b = state.bills.find((x) => x.id === tb.dataset.togglebill);
         if (!b) return;
-        b.status = b.status === 'paid' ? 'pending' : 'paid';
-        commit(b.name + ' marked ' + b.status + '.');
+        const wasPending = b.status === 'pending';
+        b.status = wasPending ? 'paid' : 'pending';
+        commit(b.name + ' marked ' + b.status + '.' + xpTag(wasPending ? addXp(XP.bill) : 0));
         return;
       }
       const eb = e.target.closest('[data-editbill]');
@@ -1656,6 +2100,29 @@
     });
 
     $('#set-theme').addEventListener('click', toggleTheme);
+
+    const accentRow = $('#accent-picker');
+    if (accentRow) accentRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-accent]');
+      if (!btn || btn.dataset.accent === state.prefs.accent) return;
+      state.prefs.accent = btn.dataset.accent;
+      ensureRewards().counts.styles += 1;
+      commit('Accent changed.');
+    });
+
+    const avatarRow = $('#avatar-picker');
+    if (avatarRow) avatarRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-avatar]');
+      if (!btn || btn.dataset.avatar === state.profile.avatar) return;
+      state.profile.avatar = btn.dataset.avatar;
+      commit('Avatar updated.');
+    });
+
+    const funSwitch = $('#set-fun');
+    if (funSwitch) funSwitch.addEventListener('click', () => {
+      state.prefs.funMode = state.prefs.funMode === false;
+      commit(state.prefs.funMode ? 'Fun mode on — welcome back!' : 'Fun mode off.');
+    });
     $('#set-currency').addEventListener('change', () => {
       state.prefs.currency = $('#set-currency').value;
       PW.save(state);
@@ -1665,6 +2132,7 @@
     $('#set-reset').addEventListener('click', () => {
       confirmModal('Reset demo data', 'This deletes everything you added and puts the original December 2026 demo data back. Continue?', 'Reset everything', () => {
         state = PW.reset();
+        silentSync();
         ui.range = 'this-month';
         $('#range-select').value = 'this-month';
         ui.tx = { search: '', type: 'all', category: 'all', sort: 'date-desc' };
@@ -1691,6 +2159,8 @@
      ========================================================================== */
 
   function start() {
+    ensureRewards();
+    silentSync();
     applyTheme();
     $('#range-select').value = ui.range;
     $('#tx-type').value = ui.tx.type;
