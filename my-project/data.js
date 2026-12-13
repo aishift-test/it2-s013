@@ -43,6 +43,30 @@ const PW = (function () {
 
   const METHODS = ['UPI', 'Card', 'Cash', 'Net Banking', 'Wallet', 'Auto-debit'];
 
+  /* ---------- Accent themes ----------
+     Each accent gives a bright fill, a button tone, a readable text ink and a
+     soft tint. Light and dark get their own steps, the same way the chart
+     palette does. Contrast checked: buttons clear 4.5:1 in both modes.      */
+
+  const ACCENTS = [
+    { id: 'emerald',   name: 'Emerald',   emoji: '💚', bright: '#10b981', btn: '#047857', ink: '#047857', soft: '#e7f7f1',
+      darkBtn: '#34d399', darkInk: '#34d399', darkSoft: 'rgba(16,185,129,.16)' },
+    { id: 'grape',     name: 'Grape',     emoji: '🍇', bright: '#8b5cf6', btn: '#6d28d9', ink: '#6d28d9', soft: '#f1ecfe',
+      darkBtn: '#a78bfa', darkInk: '#a78bfa', darkSoft: 'rgba(139,92,246,.18)' },
+    { id: 'bubblegum', name: 'Bubblegum', emoji: '🩷', bright: '#ec4899', btn: '#be185d', ink: '#be185d', soft: '#fdeaf4',
+      darkBtn: '#f472b6', darkInk: '#f472b6', darkSoft: 'rgba(236,72,153,.18)' },
+    { id: 'ocean',     name: 'Ocean',     emoji: '🌊', bright: '#0ea5e9', btn: '#0369a1', ink: '#0369a1', soft: '#e3f4fd',
+      darkBtn: '#38bdf8', darkInk: '#38bdf8', darkSoft: 'rgba(14,165,233,.18)' },
+    { id: 'sunset',    name: 'Sunset',    emoji: '🧡', bright: '#f97316', btn: '#c2410c', ink: '#c2410c', soft: '#fdeee3',
+      darkBtn: '#fb923c', darkInk: '#fb923c', darkSoft: 'rgba(249,115,22,.18)' }
+  ];
+
+  function accent(id) {
+    return ACCENTS.find((a) => a.id === id) || ACCENTS[0];
+  }
+
+  const AVATARS = ['🙂', '😎', '🦊', '🐼', '🐯', '🦄', '🐙', '🐧', '🚀', '⚡', '🌈', '🍕'];
+
   function category(name) {
     return CATEGORIES.find((c) => c.name === name) || null;
   }
@@ -202,17 +226,32 @@ const PW = (function () {
     ];
   }
 
+  // XP the demo data has already earned, so the rewards page is not empty on
+  // the very first visit. 10 per transaction, 25 per goal, 10 per paid bill,
+  // 15 per category budget.
+  function seedXp() {
+    return seedTransactions().length * 10 + seedGoals().length * 25 +
+      seedBills().filter((b) => b.status === 'paid').length * 10 +
+      Object.keys(seedCategoryBudgets()).length * 15;
+  }
+
   function seed() {
     return {
       version: VERSION,
-      profile: { name: 'Suhani Jain', email: 'suhani@example.com', monthlyIncome: 35000 },
-      prefs: { currency: 'INR', monthlyBudget: 25000, theme: 'light' },
+      profile: { name: 'Suhani Jain', email: 'suhani@example.com', monthlyIncome: 35000, avatar: '🙂' },
+      prefs: { currency: 'INR', monthlyBudget: 25000, theme: 'light', accent: 'emerald', funMode: true },
       openingBalance: 12000,
       openingNote: 'Balance on 1 September 2026',
       transactions: seedTransactions(),
       categoryBudgets: seedCategoryBudgets(),
       goals: seedGoals(),
       bills: seedBills(),
+      rewards: {
+        xp: seedXp(),
+        badges: {},
+        contributions: [],
+        counts: { tx: 0, goals: 0, billsPaid: 0, budgets: 0, exports: 0 }
+      },
       savedAt: new Date().toISOString()
     };
   }
@@ -240,6 +279,13 @@ const PW = (function () {
     if (!state.categoryBudgets) state.categoryBudgets = base.categoryBudgets;
     if (!Array.isArray(state.goals)) state.goals = base.goals;
     if (!Array.isArray(state.bills)) state.bills = base.bills;
+    state.rewards = Object.assign({}, base.rewards, state.rewards || {});
+    state.rewards.counts = Object.assign({}, base.rewards.counts, state.rewards.counts || {});
+    if (!state.rewards.badges) state.rewards.badges = {};
+    if (!Array.isArray(state.rewards.contributions)) state.rewards.contributions = [];
+    if (typeof state.rewards.xp !== 'number') state.rewards.xp = base.rewards.xp;
+    if (!state.profile.avatar) state.profile.avatar = base.profile.avatar;
+    if (!accent(state.prefs.accent)) state.prefs.accent = base.prefs.accent;
     state.version = VERSION;
     return state;
   }
@@ -285,6 +331,9 @@ const PW = (function () {
     OTHER_COLOR: OTHER_COLOR,
     CATEGORIES: CATEGORIES,
     METHODS: METHODS,
+    ACCENTS: ACCENTS,
+    AVATARS: AVATARS,
+    accent: accent,
     category: category,
     emojiOf: emojiOf,
     colorOf: colorOf,
