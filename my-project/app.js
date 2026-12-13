@@ -233,7 +233,7 @@
     const sw = $('#set-theme');
     if (sw) sw.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#080d18' : '#0f172a');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#050b1c' : '#0b1b3a');
   }
 
   function toggleTheme() {
