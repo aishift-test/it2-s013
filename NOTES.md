@@ -1,7 +1,7 @@
 # NOTES
 
-- Current project: the Day 1 landing page, in `landing-page/`.
-- Done: rebuilt the page to match go.coachfoundation.com/breakthrough-author-live-47. Navy #1b2a4a + cream #faf7f2, Playfair Display + Source Sans 3, $1 price, reviews section, money-back guarantee.
-- Suhani Jain's name and photo are in the About section.
-- Next: open the live page beside the reference site, then say what still looks different.
-- Live link: https://aishift-test.github.io/it2-s013/landing-page/
+- Current project: the student's own project, in `my-project/` (just started, no page yet).
+- Done: nothing yet. The folder is ready and empty.
+- Next: decide what the new project is, then build its first page.
+- The Day 1 landing page is finished and saved in `landing-page/`, still live at https://aishift-test.github.io/it2-s013/landing-page/
+- Live link for the new project: none yet (no index.html).
