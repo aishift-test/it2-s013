@@ -30,6 +30,15 @@
 
   --navy:          #0b1b3a;
 
+  /* The page background: soft colour blobs over a tinted base. Painted on the
+     root element so it always fills the window, whatever the page height. */
+  --bg-art:
+    radial-gradient(1200px 720px at 2% -14%, #8cc0ff 0%, rgba(140,192,255,0) 60%),
+    radial-gradient(980px 640px at 104% -2%, #ffa8d6 0%, rgba(255,168,214,0) 58%),
+    radial-gradient(1020px 800px at 94% 108%, #86e7c8 0%, rgba(134,231,200,0) 58%),
+    radial-gradient(920px 700px at -10% 102%, #bda6ff 0%, rgba(189,166,255,0) 58%),
+    linear-gradient(155deg, #e6f0ff 0%, #fbe8ff 46%, #e2fbf2 100%);
+
   /* Accent — swapped by JS from the chosen theme. Buttons and chrome only;
      income/expense keep their own semantic colours. */
   --accent:      #0ea5e9;
@@ -75,6 +84,13 @@
   --accent-soft: rgba(14,165,233,.20);
   --accent-on:   #08131f;
 
+  --bg-art:
+    radial-gradient(1200px 720px at 2% -14%, rgba(56,189,248,.44) 0%, rgba(56,189,248,0) 60%),
+    radial-gradient(980px 640px at 104% -2%, rgba(236,72,153,.36) 0%, rgba(236,72,153,0) 58%),
+    radial-gradient(1020px 800px at 94% 108%, rgba(16,185,129,.32) 0%, rgba(16,185,129,0) 58%),
+    radial-gradient(920px 700px at -10% 102%, rgba(139,92,246,.40) 0%, rgba(139,92,246,0) 58%),
+    linear-gradient(155deg, #04091a 0%, #0c1a3a 46%, #05132a 100%);
+
   --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
   --shadow:    0 2px 12px rgba(0,0,0,.45);
   --shadow-lg: 0 20px 50px rgba(0,0,0,.6);
@@ -84,11 +100,18 @@
 
 *,*::before,*::after{ box-sizing:border-box; }
 
-html{ -webkit-text-size-adjust:100%; }
+html{
+  -webkit-text-size-adjust:100%;
+  background-color:var(--bg);
+  background-image:var(--bg-art);
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+  background-size:cover;
+}
 
 body{
   margin:0;
-  background:var(--bg);
+  background:transparent;
   color:var(--text);
   font-family:var(--sans);
   font-size:15px;
@@ -203,8 +226,8 @@ button{ cursor:pointer; }
   position:sticky; top:0; z-index:30;
   display:flex; align-items:center; gap:14px;
   min-height:var(--topbar-h); padding:12px 18px;
-  background:color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter:blur(12px);
+  background:color-mix(in srgb, var(--surface) 62%, transparent);
+  backdrop-filter:blur(16px) saturate(1.6);
   border-bottom:1px solid var(--border);
 }
 .topbar-title{ min-width:0; flex:1 1 auto; }
@@ -235,7 +258,9 @@ button{ cursor:pointer; }
 .grid{ display:grid; gap:18px; grid-template-columns:1fr; }
 
 .card{
-  background:var(--surface);
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--surface) 94%, var(--accent)) 0%,
+    var(--surface) 34%);
   border:1px solid var(--border);
   border-radius:var(--r-lg);
   padding:18px;
@@ -741,11 +766,26 @@ body.fun-off #nav-rewards{ display:none !important; }
 
 /* ---------- Mascot ---------- */
 
-.mascot-card{ display:flex; gap:16px; align-items:center; }
+.mascot-card{
+  display:flex; gap:16px; align-items:center;
+  background:
+    radial-gradient(560px 340px at 6% 10%, color-mix(in srgb, var(--accent) 44%, transparent), transparent 74%),
+    radial-gradient(500px 320px at 98% 112%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 72%),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 15%, var(--surface)) 0%, var(--surface) 58%);
+  border-color:color-mix(in srgb, var(--accent) 26%, var(--border));
+}
+[data-theme="dark"] .mascot-card{
+  background:
+    radial-gradient(560px 340px at 6% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 74%),
+    radial-gradient(500px 320px at 98% 112%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 6%, var(--surface)) 0%, var(--surface) 58%);
+}
 .mascot{
   width:78px; height:78px; flex:0 0 auto; border-radius:24px;
   display:grid; place-items:center; font-size:42px; line-height:1;
-  background:var(--accent-soft);
+  background:var(--surface);
+  border:2px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+  box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent);
   animation:bob 3.4s ease-in-out infinite;
 }
 @keyframes bob{
