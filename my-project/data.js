@@ -49,14 +49,14 @@ const PW = (function () {
      palette does. Contrast checked: buttons clear 4.5:1 in both modes.      */
 
   const ACCENTS = [
+    { id: 'ocean',     name: 'Ocean',     emoji: '🌊', bright: '#0ea5e9', btn: '#0369a1', ink: '#0369a1', soft: '#e3f4fd',
+      darkBtn: '#38bdf8', darkInk: '#38bdf8', darkSoft: 'rgba(14,165,233,.20)' },
     { id: 'bubblegum', name: 'Bubblegum', emoji: '🩷', bright: '#ec4899', btn: '#be185d', ink: '#be185d', soft: '#fdeaf4',
       darkBtn: '#f472b6', darkInk: '#f472b6', darkSoft: 'rgba(236,72,153,.20)' },
     { id: 'emerald',   name: 'Emerald',   emoji: '💚', bright: '#10b981', btn: '#047857', ink: '#047857', soft: '#e7f7f1',
       darkBtn: '#34d399', darkInk: '#34d399', darkSoft: 'rgba(16,185,129,.16)' },
     { id: 'grape',     name: 'Grape',     emoji: '🍇', bright: '#8b5cf6', btn: '#6d28d9', ink: '#6d28d9', soft: '#f1ecfe',
       darkBtn: '#a78bfa', darkInk: '#a78bfa', darkSoft: 'rgba(139,92,246,.18)' },
-    { id: 'ocean',     name: 'Ocean',     emoji: '🌊', bright: '#0ea5e9', btn: '#0369a1', ink: '#0369a1', soft: '#e3f4fd',
-      darkBtn: '#38bdf8', darkInk: '#38bdf8', darkSoft: 'rgba(14,165,233,.18)' },
     { id: 'sunset',    name: 'Sunset',    emoji: '🧡', bright: '#f97316', btn: '#c2410c', ink: '#c2410c', soft: '#fdeee3',
       darkBtn: '#fb923c', darkInk: '#fb923c', darkSoft: 'rgba(249,115,22,.18)' }
   ];
@@ -239,7 +239,7 @@ const PW = (function () {
     return {
       version: VERSION,
       profile: { name: 'Suhani Jain', email: 'suhani@example.com', monthlyIncome: 35000, avatar: '🙂' },
-      prefs: { currency: 'INR', monthlyBudget: 25000, theme: 'light', accent: 'bubblegum', funMode: true },
+      prefs: { currency: 'INR', monthlyBudget: 25000, theme: 'light', accent: 'ocean', funMode: true },
       openingBalance: 12000,
       openingNote: 'Balance on 1 September 2026',
       transactions: seedTransactions(),
