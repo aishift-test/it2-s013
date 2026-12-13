@@ -651,6 +651,40 @@ textarea.input{ resize:vertical; min-height:74px; }
   .views{ max-width:1440px; margin:0 auto; width:100%; }
 }
 
+/* ---------- Small phones ---------- */
+
+@media (max-width:560px){
+  .views{ padding:14px; }
+  .grid{ gap:14px; }
+  .card{ padding:16px; border-radius:16px; }
+
+  .topbar{ padding:10px 14px; gap:10px; }
+  .topbar-title h1{ font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar-title p{ display:none; }
+  .topbar-actions{ gap:6px; }
+  .topbar-actions .input{ max-width:124px; padding:8px 26px 8px 10px; font-size:12.5px; }
+  #top-avatar{ display:none; }
+
+  .stat-value{ font-size:23px; }
+  .stat-value.sm{ font-size:19px; }
+
+  /* Rows become two-line cards so nothing is squeezed off the edge */
+  .row, .bill-row{ flex-wrap:wrap; }
+  .row-amt{ margin-left:auto; }
+  .bill-row .row-main{ flex:1 1 100%; order:-1; }
+  .bill-row .row-ic{ display:none; }
+  .bill-row .table-actions{ margin-left:auto; }
+
+  .card-head{ gap:8px; }
+  .head-actions .btn{ flex:1 1 auto; }
+  .toolbar .input{ min-width:0; flex:1 1 128px; }
+  .toolbar .search{ flex:1 1 100%; }
+
+  .modal-foot{ flex-direction:column-reverse; }
+  .modal-foot .btn{ width:100%; }
+  .seg{ padding:7px 11px; font-size:12.5px; }
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
 }
