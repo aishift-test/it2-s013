@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PennyWise — Smart Expense Tracker &amp; Budget Planner</title>
+<meta name="description" content="PennyWise helps students and young professionals track income, manage expenses, plan budgets and grow savings.">
+<meta name="theme-color" content="#0f172a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== Icon sprite ===== -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-transactions" viewBox="0 0 24 24"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></symbol>
+  <symbol id="i-budget" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></symbol>
+  <symbol id="i-analytics" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></symbol>
+  <symbol id="i-goals" viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 5h11l-2 3.5L17 12H6"/></symbol>
+  <symbol id="i-bills" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-insights" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6v.5h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-1 10-10-3-3L5 16z"/><path d="M14.5 6.5l3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V6a2 2 0 0 1 2-2h11"/><circle cx="17" cy="13" r="1.3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">₹</span>
+      <span class="brand-text">Penny<strong>Wise</strong></span>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-item is-active" data-nav="dashboard"><svg class="ic"><use href="#i-dashboard"/></svg><span>Dashboard</span></button>
+      <button class="nav-item" data-nav="transactions"><svg class="ic"><use href="#i-transactions"/></svg><span>Transactions</span></button>
+      <button class="nav-item" data-nav="budget"><svg class="ic"><use href="#i-budget"/></svg><span>Budget Planner</span></button>
+      <button class="nav-item" data-nav="analytics"><svg class="ic"><use href="#i-analytics"/></svg><span>Analytics</span></button>
+      <button class="nav-item" data-nav="goals"><svg class="ic"><use href="#i-goals"/></svg><span>Savings Goals</span></button>
+      <button class="nav-item" data-nav="bills"><svg class="ic"><use href="#i-bills"/></svg><span>Bills &amp; Subscriptions</span></button>
+      <button class="nav-item" data-nav="insights"><svg class="ic"><use href="#i-insights"/></svg><span>Smart Insights</span></button>
+      <button class="nav-item" data-nav="settings"><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <span class="avatar" id="side-avatar">S</span>
+        <span class="user-meta">
+          <strong id="side-name">Suhani Jain</strong>
+          <small id="side-email">suhani@example.com</small>
+        </span>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- ===== Main ===== -->
+  <div class="main">
+
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menu-btn" type="button" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="topbar-title">
+        <h1 id="page-title">Dashboard</h1>
+        <p id="page-sub">Your money at a glance</p>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="field-inline">
+          <span class="sr-only">Date range</span>
+          <select id="range-select" class="input">
+            <option value="this-month">This month</option>
+            <option value="last-month">Last month</option>
+            <option value="last-3">Last 3 months</option>
+            <option value="this-year">This year</option>
+            <option value="all">All time</option>
+          </select>
+        </label>
+        <button class="btn btn-ghost only-desktop" id="export-top" type="button"><svg class="ic"><use href="#i-download"/></svg>Export CSV</button>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+        <span class="avatar" id="top-avatar">S</span>
+      </div>
+    </header>
+
+    <main class="views">
+
+      <!-- ============ 1. DASHBOARD ============ -->
+      <section class="view is-active" id="view-dashboard">
+        <div class="grid grid-4">
+          <article class="card stat">
+            <div class="stat-top"><span class="stat-label">Total Balance</span><span class="stat-ic ic-wallet"><svg class="ic"><use href="#i-wallet"/></svg></span></div>
+            <p class="stat-value" id="kpi-balance">₹0</p>
+            <p class="stat-sub" id="kpi-balance-sub">Opening ₹12,000 + net savings</p>
+          </article>
+          <article class="card stat">
+            <div class="stat-top"><span class="stat-label">Monthly Income</span><span class="stat-ic ic-up"><svg class="ic"><use href="#i-up"/></svg></span></div>
+            <p class="stat-value" id="kpi-income">₹0</p>
+            <p class="stat-sub" id="kpi-income-sub">—</p>
+          </article>
+          <article class="card stat">
+            <div class="stat-top"><span class="stat-label">Monthly Expenses</span><span class="stat-ic ic-down"><svg class="ic"><use href="#i-down"/></svg></span></div>
+            <p class="stat-value" id="kpi-expense">₹0</p>
+            <p class="stat-sub" id="kpi-expense-sub">—</p>
+          </article>
+          <article class="card stat">
+            <div class="stat-top"><span class="stat-label">Total Savings</span><span class="stat-ic ic-goal"><svg class="ic"><use href="#i-goals"/></svg></span></div>
+            <p class="stat-value" id="kpi-savings">₹0</p>
+            <p class="stat-sub" id="kpi-savings-sub">—</p>
+          </article>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Income vs Expenses</h2><span class="pill" id="ie-pill">This month</span></div>
+            <div class="chart chart-tall" id="chart-income-expense"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Monthly Budget Usage</h2><span class="pill" id="budget-pill">—</span></div>
+            <div class="budget-ring" id="budget-ring"></div>
+            <div class="budget-ring-legend">
+              <div><span class="dot dot-emerald"></span>Spent <strong id="budget-spent">₹0</strong></div>
+              <div><span class="dot dot-grey"></span>Remaining <strong id="budget-left">₹0</strong></div>
+            </div>
+            <p class="muted small" id="budget-hint">Set your monthly budget in Budget Planner.</p>
+          </article>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Monthly Expense Trend</h2><span class="pill">Last 6 months</span></div>
+            <div class="chart chart-tall" id="chart-trend"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Spending by Category</h2><span class="pill" id="cat-pill">This month</span></div>
+            <div class="chart chart-tall" id="chart-category"></div>
+          </article>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Recent Transactions</h2><button class="link-btn" data-goto="transactions">View all</button></div>
+            <div class="list" id="recent-list"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Upcoming Bills</h2><button class="link-btn" data-goto="bills">Manage</button></div>
+            <div class="list" id="dash-bills"></div>
+          </article>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Savings Goal Progress</h2><button class="link-btn" data-goto="goals">View all</button></div>
+            <div class="list" id="dash-goals"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Smart Financial Insights</h2><button class="link-btn" data-goto="insights">View all</button></div>
+            <div class="list" id="dash-insights"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 2. TRANSACTIONS ============ -->
+      <section class="view" id="view-transactions">
+        <div class="grid grid-3">
+          <article class="card stat stat-sm">
+            <span class="stat-label">Income in range</span>
+            <p class="stat-value sm emerald" id="tx-income">₹0</p>
+          </article>
+          <article class="card stat stat-sm">
+            <span class="stat-label">Expenses in range</span>
+            <p class="stat-value sm rose" id="tx-expense">₹0</p>
+          </article>
+          <article class="card stat stat-sm">
+            <span class="stat-label">Net saved</span>
+            <p class="stat-value sm" id="tx-net">₹0</p>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>All Transactions</h2>
+            <div class="head-actions">
+              <button class="btn btn-ghost" id="tx-export" type="button"><svg class="ic"><use href="#i-download"/></svg>Export CSV</button>
+              <button class="btn btn-primary" id="tx-add" type="button"><svg class="ic"><use href="#i-plus"/></svg>Add transaction</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <input class="input" id="tx-search" type="search" placeholder="Search by name, note or method…">
+            </div>
+            <select class="input" id="tx-type">
+              <option value="all">All types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <select class="input" id="tx-category"><option value="all">All categories</option></select>
+            <select class="input" id="tx-sort">
+              <option value="date-desc">Newest first</option>
+              <option value="date-asc">Oldest first</option>
+              <option value="amount-desc">Highest amount</option>
+              <option value="amount-asc">Lowest amount</option>
+              <option value="name-asc">Name (A–Z)</option>
+            </select>
+            <button class="btn btn-ghost" id="tx-clear" type="button">Clear filters</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Date</th><th>Name</th><th>Category</th><th>Method</th><th class="num">Amount</th><th class="right">Actions</th></tr>
+              </thead>
+              <tbody id="tx-body"></tbody>
+            </table>
+          </div>
+          <p class="muted small" id="tx-count">0 transactions</p>
+        </article>
+      </section>
+
+      <!-- ============ 3. BUDGET PLANNER ============ -->
+      <section class="view" id="view-budget">
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Overall Monthly Budget</h2></div>
+            <div class="inline-form">
+              <label class="field">
+                <span>Total budget for the month</span>
+                <input class="input" id="budget-total" type="number" min="0" step="500" inputmode="numeric">
+              </label>
+              <button class="btn btn-primary" id="budget-save" type="button">Save budget</button>
+            </div>
+            <div class="progress big"><span id="budget-bar" style="width:0%"></span></div>
+            <div class="row-between">
+              <span class="muted">Spent <strong id="budget-spent-2">₹0</strong></span>
+              <span class="muted">Remaining <strong id="budget-left-2">₹0</strong></span>
+            </div>
+            <div id="budget-alerts" class="alerts"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Budget Health</h2></div>
+            <div class="health" id="budget-health"></div>
+            <p class="muted small">Categories turn amber at 80%, orange at 90% and red at 100% of their limit.</p>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Category Budgets</h2>
+            <button class="btn btn-primary" id="cat-budget-add" type="button"><svg class="ic"><use href="#i-plus"/></svg>Add category budget</button>
+          </div>
+          <div class="list" id="category-budgets"></div>
+        </article>
+      </section>
+
+      <!-- ============ 4. ANALYTICS ============ -->
+      <section class="view" id="view-analytics">
+        <div class="toolbar toolbar-plain">
+          <div class="segmented" id="analytics-range">
+            <button class="seg is-active" data-agg="week">Weekly</button>
+            <button class="seg" data-agg="month">Monthly</button>
+            <button class="seg" data-agg="year">Yearly</button>
+          </div>
+        </div>
+
+        <div class="grid grid-3">
+          <article class="card stat stat-sm">
+            <span class="stat-label">Average daily spend</span>
+            <p class="stat-value sm" id="an-avg-daily">₹0</p>
+          </article>
+          <article class="card stat stat-sm">
+            <span class="stat-label">Highest spending category</span>
+            <p class="stat-value sm" id="an-top-cat">—</p>
+          </article>
+          <article class="card stat stat-sm">
+            <span class="stat-label">This month vs last month</span>
+            <p class="stat-value sm" id="an-compare">—</p>
+          </article>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Spending Over Time</h2><span class="pill" id="an-bar-pill">Monthly</span></div>
+            <div class="chart chart-tall" id="chart-analytics-bar"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Category Breakdown</h2><span class="pill">Selected range</span></div>
+            <div class="chart chart-tall" id="chart-analytics-pie"></div>
+          </article>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Income vs Expenses — 6 Month Trend</h2></div>
+            <div class="chart chart-tall" id="chart-analytics-line"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2>Month on Month</h2></div>
+            <div class="list" id="an-compare-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 5. SAVINGS GOALS ============ -->
+      <section class="view" id="view-goals">
+        <div class="grid grid-3">
+          <article class="card stat stat-sm">
+            <span class="stat-label">Total target</span>
+            <p class="stat-value sm" id="goal-target">₹0</p>
+          </article>
+          <article class="card stat stat-sm">
+            <span class="stat-label">Total saved</span>
+            <p class="stat-value sm emerald" id="goal-saved">₹0</p>
+          </article>
+          <article class="card stat stat-sm">
+            <span class="stat-label">Still to go</span>
+            <p class="stat-value sm" id="goal-remaining">₹0</p>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Your Goals</h2>
+            <button class="btn btn-primary" id="goal-add" type="button"><svg class="ic"><use href="#i-plus"/></svg>New goal</button>
+          </div>
+          <div class="grid grid-2" id="goal-grid"></div>
+        </article>
+      </section>
+
+      <!-- ============ 6. BILLS ============ -->
+      <section class="view" id="view-bills">
+        <div class="grid grid-3">
+          <article class="card stat stat-sm">
+            <span class="stat-label">Due this month</span>
+            <p class="stat-value sm" id="bill-due">₹0</p>
+          </article>
+          <article class="card stat stat-sm">
+            <span class="stat-label">Already paid</span>
+            <p class="stat-value sm emerald" id="bill-paid">₹0</p>
+          </article>
+          <article class="card stat stat-sm">
+            <span class="stat-label">Still pending</span>
+            <p class="stat-value sm rose" id="bill-pending">₹0</p>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Bills &amp; Subscriptions</h2>
+            <button class="btn btn-primary" id="bill-add" type="button"><svg class="ic"><use href="#i-plus"/></svg>Add bill</button>
+          </div>
+          <div class="list" id="bill-list"></div>
+        </article>
+      </section>
+
+      <!-- ============ 7. SMART INSIGHTS ============ -->
+      <section class="view" id="view-insights">
+        <article class="card insight-hero">
+          <div>
+            <h2>Smart Insights</h2>
+            <p class="muted">PennyWise reads your transactions and writes these notes for you. They update as your data changes.</p>
+          </div>
+          <button class="btn btn-ghost" id="insights-refresh" type="button">Refresh</button>
+        </article>
+        <div class="grid grid-2" id="insight-grid"></div>
+      </section>
+
+      <!-- ============ 8. SETTINGS ============ -->
+      <section class="view" id="view-settings">
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2>Profile</h2></div>
+            <div class="form-grid">
+              <label class="field"><span>Full name</span><input class="input" id="set-name" type="text"></label>
+              <label class="field"><span>Email</span><input class="input" id="set-email" type="email"></label>
+              <label class="field"><span>Monthly income (for planning)</span><input class="input" id="set-income" type="number" min="0" step="500"></label>
+            </div>
+            <button class="btn btn-primary" id="set-save" type="button">Save profile</button>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Preferences</h2></div>
+            <div class="form-grid">
+              <label class="field">
+                <span>Currency</span>
+                <select class="input" id="set-currency">
+                  <option value="INR">Indian Rupee (₹)</option>
+                  <option value="USD">US Dollar ($)</option>
+                  <option value="EUR">Euro (€)</option>
+                  <option value="GBP">British Pound (£)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Default monthly budget</span>
+                <input class="input" id="set-budget" type="number" min="0" step="500">
+              </label>
+            </div>
+            <div class="switch-row">
+              <div>
+                <strong>Dark mode</strong>
+                <p class="muted small">Easier on the eyes at night.</p>
+              </div>
+              <button class="switch" id="set-theme" type="button" role="switch" aria-checked="false"><span></span></button>
+            </div>
+            <button class="btn btn-primary" id="set-save-prefs" type="button">Save preferences</button>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head"><h2>Data</h2></div>
+          <p class="muted">Everything is stored in your browser only. Nothing is sent anywhere.</p>
+          <div class="head-actions">
+            <button class="btn btn-ghost" id="set-export" type="button"><svg class="ic"><use href="#i-download"/></svg>Download expense report (CSV)</button>
+            <button class="btn btn-danger" id="set-reset" type="button">Reset demo data</button>
+          </div>
+          <p class="muted small" id="set-meta">—</p>
+        </article>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== Modal ===== -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-scrim" data-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header class="modal-head">
+      <h2 id="modal-title">Title</h2>
+      <button class="icon-btn" type="button" data-close="1" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="modal-body" id="modal-body"></div>
+    <footer class="modal-foot" id="modal-foot"></footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<noscript><p style="padding:24px;font-family:sans-serif">PennyWise needs JavaScript turned on.</p></noscript>
+
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
